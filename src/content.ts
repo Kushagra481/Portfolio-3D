@@ -53,7 +53,7 @@ export const content = {
     linkedin: { label: 'LinkedIn', href: 'https://www.linkedin.com/in/kushagrashukla12' },
     leetcode: { label: 'LeetCode', href: 'https://leetcode.com/u/kushagra_shukla' },
     email: { label: 'Email', href: 'mailto:shuklakushagra678@gmail.com' },
-    resume: { label: 'Résumé', href: '/resume' },
+    resume: { label: 'Résumé', href: '/resume/' },
   },
 
   openSource: [
@@ -82,7 +82,7 @@ export const content = {
       detail: 'Dataset loader for a standard deblurring benchmark.', url: pr('deepinv/deepinv', 1482),
     },
     {
-      repo: 'NVIDIA/cuopt', number: 2431, title: 'Write the LP problem file before any early return', state: 'open',
+      repo: 'NVIDIA/cuopt', number: 2431, title: 'Write the LP user problem file before any early return', state: 'open',
       detail: 'The user problem file is now written even when the solver exits early.', url: pr('NVIDIA/cuopt', 2431),
     },
   ] satisfies PullRequest[],

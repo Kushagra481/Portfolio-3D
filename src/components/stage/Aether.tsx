@@ -53,9 +53,9 @@ function Globe({ dots, arcs }: { dots: number; arcs: number }) {
   return (
     <group rotation={[0.35, -0.6, 0.1]}>
       <group ref={spin}>
-        <mesh><sphereGeometry args={[R * 0.97, 128, 96]} /><meshPhysicalMaterial {...glossy.graphite} /></mesh>
+        <mesh><sphereGeometry args={[R * 0.97, 96, 64]} /><meshPhysicalMaterial {...glossy.graphite} /></mesh>
         <instancedMesh ref={dotMesh} args={[undefined, undefined, dots]}>
-          <sphereGeometry args={[1, 10, 8]} />
+          <sphereGeometry args={[1, 6, 4]} />
           <meshPhysicalMaterial {...glossy.porcelain} />
         </instancedMesh>
         {arcGeos.map((a, i) => (

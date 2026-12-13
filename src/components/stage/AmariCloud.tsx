@@ -100,7 +100,7 @@ function Splats({ count }: { count: number }) {
   return (
     <group ref={spin} rotation-x={0.32}>
       <instancedMesh ref={mesh} args={[undefined, undefined, count]} frustumCulled={false}>
-        <sphereGeometry args={[1, 14, 10]} />
+        <sphereGeometry args={[1, 9, 6]} />
         <meshPhysicalMaterial roughness={0.34} clearcoat={0.8} clearcoatRoughness={0.15} />
       </instancedMesh>
     </group>

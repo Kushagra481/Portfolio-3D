@@ -54,7 +54,7 @@ export function Sections() {
   return (
     <>
       <section className={`${s.stop} ${s.hero}`} data-stop={0} id="hero" style={still("hero")} aria-labelledby="hero-h">
-        <p className={s.giant} aria-hidden="true">Kushagra<br />Shukla</p>
+        <span className={s.giant} aria-hidden="true" data-text={"Kushagra\nShukla"} />
         <div className={s.heroCopy}>
           <h1 id="hero-h" className={s.name}>{person.name}</h1>
           <p className={s.intro}>

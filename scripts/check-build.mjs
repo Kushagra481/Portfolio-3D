@@ -2,7 +2,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 
 const fail = (m) => { console.error('check-build: ' + m); process.exit(1); };
-const pages = { 'out/index.html': ['Kushagra Shukla', 'Aether', 'Synapse', 'Amari'], 'out/resume.html': ['Kushagra Shukla', 'SmoothedTVPrior'] };
+const pages = { 'out/index.html': ['Kushagra Shukla', 'Aether', 'Synapse', 'Amari'], 'out/resume/index.html': ['Kushagra Shukla', 'SmoothedTVPrior'] };
 for (const [file, needles] of Object.entries(pages)) {
   if (!existsSync(file)) fail(`${file} missing`);
   const html = readFileSync(file, 'utf8');
