@@ -24,4 +24,4 @@ export function chapterFromScroll(scrollY: number, tops: readonly number[]): num
 }
 
 /** Tiny mutable store read every frame by the 3D stage (no React re-renders). */
-export const scrollState = { chapter: 0, pointerX: 0, pointerY: 0 };
+export const scrollState = { chapter: 0, pointerX: 0, pointerY: 0, lambda: 0.12 };

@@ -1,10 +1,11 @@
 'use client';
 
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { scrollState } from '@/lib/progress';
-import { ACCENT, damp, presence } from './util';
+import { ACCENT } from './util';
+import { StopGroup, usePresence } from './StopGroup';
 
 type Splat = { target: THREE.Vector3; scatter: THREE.Vector3; quat: THREE.Quaternion; scale: THREE.Vector3; frontier: boolean; seed: number };
 
@@ -54,11 +55,10 @@ function buildSplats(n: number): Splat[] {
   return out;
 }
 
-export function AmariCloud({ count }: { count: number }) {
-  const group = useRef<THREE.Group>(null!);
+function Splats({ count }: { count: number }) {
+  const spin = useRef<THREE.Group>(null!);
+  const presenceRef = usePresence();
   const mesh = useRef<THREE.InstancedMesh>(null!);
-  const { size } = useThree();
-  const phone = size.width < 760;
   const splats = useMemo(() => buildSplats(count), [count]);
   const tmp = useMemo(() => ({ m: new THREE.Matrix4(), p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() }), []);
 
@@ -74,16 +74,10 @@ export function AmariCloud({ count }: { count: number }) {
 
   let lastP = -1;
   useFrame((state, dt) => {
-    const s = scrollState.chapter;
-    const p = presence(s, 5, 0.9);
-    const g = group.current;
-    g.visible = p > 0.001;
-    if (!g.visible) { lastP = -1; return; }
+    const p = presenceRef.current;
+    if (p <= 0.002) { lastP = -1; return; }
     const t = state.clock.elapsedTime;
-    g.position.set(phone ? 0 : 2.55, phone ? 1.45 : 0.05, 0);
-    g.rotation.y = damp(g.rotation.y, 0.72 + scrollState.pointerX * 0.25 + (s - 5) * 0.6, 3, dt);
-    g.rotation.x = damp(g.rotation.x, 0.32 - scrollState.pointerY * 0.12, 3, dt);
-    g.scale.setScalar(phone ? 0.55 : 0.92);
+    spin.current.rotation.y = 0.72 + (scrollState.chapter - 5) * 0.6;
     const e = 1 - Math.pow(1 - p, 3);
     const settled = Math.abs(p - lastP) < 1e-4;
     lastP = p;
@@ -104,11 +98,19 @@ export function AmariCloud({ count }: { count: number }) {
   });
 
   return (
-    <group ref={group} visible={false}>
+    <group ref={spin} rotation-x={0.32}>
       <instancedMesh ref={mesh} args={[undefined, undefined, count]} frustumCulled={false}>
         <sphereGeometry args={[1, 14, 10]} />
         <meshPhysicalMaterial roughness={0.34} clearcoat={0.8} clearcoatRoughness={0.15} />
       </instancedMesh>
     </group>
+  );
+}
+
+export function AmariCloud({ count }: { count: number }) {
+  return (
+    <StopGroup at={5} width={0.9} pos={[2.55, 0.05, 0]} phonePos={[0, 1.45, 0]} scale={0.92} phoneScale={0.55} lean={0.25}>
+      <Splats count={count} />
+    </StopGroup>
   );
 }

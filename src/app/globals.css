@@ -23,5 +23,5 @@ a:hover { color: var(--accent); }
 .skip:focus { top: 12px; }
 .stage { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1); }
 .stage.ready { opacity: 1; }
-.stage-still { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: url('/stills/hero.webp') right center / auto 100% no-repeat; }
-@media (max-width: 760px) { .stage-still { background-position: center top; background-size: 100% auto; } }
+html.still-mode [data-stop] { background: var(--still-d) right top / auto 100vh no-repeat; }
+@media (max-width: 760px) { html.still-mode [data-stop] { background: var(--still-p) center top / 100% auto no-repeat; } }

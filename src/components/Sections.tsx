@@ -1,8 +1,13 @@
 import { content } from '@/content';
 import type { Project } from '@/content';
+import { LambdaSlider } from './LambdaSlider';
 import s from './site.module.css';
 
 const { person, links, openSource, experience, projects, achievements } = content;
+
+/** Reduced-motion / no-WebGL frame for a stop; only fetched when html.still-mode is set. */
+const still = (id: string) =>
+  ({ '--still-d': `url(/stills/${id}-d.jpg)`, '--still-p': `url(/stills/${id}-p.jpg)` }) as React.CSSProperties;
 
 function Stats({ items }: { items: readonly { value: string; label: string }[] }) {
   return (
@@ -19,7 +24,7 @@ function Stats({ items }: { items: readonly { value: string; label: string }[] }
 
 function ProjectStop({ p, index }: { p: Project; index: number }) {
   return (
-    <section className={s.stop} data-stop={3 + index} id={p.id} aria-labelledby={`${p.id}-h`}>
+    <section className={s.stop} data-stop={3 + index} id={p.id} style={still(p.id)} aria-labelledby={`${p.id}-h`}>
       <div className={s.col}>
         <h3 id={`${p.id}-h`} className={s.title}>
           {p.title}
@@ -48,7 +53,7 @@ function ProjectStop({ p, index }: { p: Project; index: number }) {
 export function Sections() {
   return (
     <>
-      <section className={`${s.stop} ${s.hero}`} data-stop={0} id="hero" aria-labelledby="hero-h">
+      <section className={`${s.stop} ${s.hero}`} data-stop={0} id="hero" style={still("hero")} aria-labelledby="hero-h">
         <p className={s.giant} aria-hidden="true">Kushagra<br />Shukla</p>
         <div className={s.heroCopy}>
           <h1 id="hero-h" className={s.name}>{person.name}</h1>
@@ -69,10 +74,11 @@ export function Sections() {
 
       </section>
 
-      <section className={s.stop} data-stop={1} id="open-source" aria-labelledby="os-h">
+      <section className={s.stop} data-stop={1} id="open-source" style={still("open-source")} aria-labelledby="os-h">
         <div className={s.col}>
           <h2 id="os-h" className={s.title}>Open source</h2>
           <p className={s.body}>Most of my open-source work is in deepinv, a PyTorch library for inverse problems in imaging.</p>
+          <LambdaSlider />
           <ol className={s.prs}>
             {openSource.map((p) => (
               <li key={p.url}>
@@ -88,7 +94,7 @@ export function Sections() {
         </div>
       </section>
 
-      <section className={s.stop} data-stop={2} id="experience" aria-labelledby="exp-h">
+      <section className={s.stop} data-stop={2} id="experience" style={still("experience")} aria-labelledby="exp-h">
         <div className={s.col}>
           <h2 id="exp-h" className={s.title}>Experience</h2>
           {experience.map((r) => (
@@ -123,7 +129,7 @@ export function Sections() {
         </div>
       </section>
 
-      <section className={`${s.stop} ${s.contact}`} data-stop={7} id="contact" aria-labelledby="contact-h">
+      <section className={`${s.stop} ${s.contact}`} data-stop={7} id="contact" style={still("contact")} aria-labelledby="contact-h">
         <div className={s.col}>
           <h2 id="contact-h" className={s.title}>Say hello</h2>
           <p className={s.body}><a className={s.mail} href={links.email.href}>shuklakushagra678@gmail.com</a></p>

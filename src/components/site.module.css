@@ -83,6 +83,14 @@
   .hero { padding-top: 0; }
   .giant { top: 13svh; font-size: 27vw; }
   .hero { flex-direction: column; justify-content: flex-end; align-items: flex-start; }
+  .col, .heroCopy { position: relative; background: var(--ground); box-shadow: 0 -48px 40px 8px var(--ground); }
   .intro { font-size: 19px; }
   .body { font-size: 18px; }
 }
+
+/* λ slider */
+.slider { margin-top: 26px; max-width: 440px; }
+.slider label { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; color: var(--muted); }
+.slider output { color: var(--text); }
+.slider input { width: 100%; margin-top: 10px; accent-color: var(--accent); height: 28px; cursor: grab; }
+.slider .illus { margin-top: 8px; }

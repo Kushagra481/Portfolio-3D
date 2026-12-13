@@ -5,6 +5,10 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import { HeroBlob } from './HeroBlob';
 import { AmariCloud } from './AmariCloud';
+import { OpenSource } from './OpenSource';
+import { Experience } from './Experience';
+import { Synapse } from './Synapse';
+import { Aether } from './Aether';
 import { ACCENT } from './util';
 
 /** Pause rendering when the tab is hidden. */
@@ -47,6 +51,10 @@ export default function Stage() {
         <directionalLight position={[-6, -2, -4]} intensity={1.6} color={ACCENT} />
         <Studio />
         <HeroBlob detail={phone ? 160 : 288} />
+        <OpenSource detail={phone ? 128 : 224} />
+        <Experience />
+        <Synapse count={phone ? 70 : 120} />
+        <Aether dots={phone ? 500 : 900} arcs={phone ? 12 : 22} />
         <AmariCloud count={phone ? 900 : 2400} />
       </Canvas>
     </div>
