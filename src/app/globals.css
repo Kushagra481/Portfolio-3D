@@ -1,0 +1,27 @@
+:root {
+  --ground: #0d0e11;
+  --text: #ecece6;
+  --muted: #9a9a93;
+  --faint: #1f2126;
+  --line: #2a2c31;
+  --accent: #ff6a3d;
+  --gutter: clamp(20px, 3vw, 44px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; background: var(--ground); color: var(--text); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--font-sans), system-ui, sans-serif; font-size: 18px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+a:hover { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+::selection { background: var(--accent); color: var(--ground); }
+.num { font-family: var(--font-mono), ui-monospace, monospace; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.acc { color: var(--accent); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: var(--gutter); top: -60px; z-index: 50; background: var(--accent); color: var(--ground); padding: 8px 14px; }
+.skip:focus { top: 12px; }
+.stage { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.stage.ready { opacity: 1; }
+.stage-still { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: url('/stills/hero.webp') right center / auto 100% no-repeat; }
+@media (max-width: 760px) { .stage-still { background-position: center top; background-size: 100% auto; } }
