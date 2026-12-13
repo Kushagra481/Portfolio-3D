@@ -5,9 +5,10 @@ import s from './site.module.css';
 
 const { person, links, openSource, experience, projects, achievements } = content;
 
+const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 /** Reduced-motion / no-WebGL frame for a stop; only fetched when html.still-mode is set. */
 const still = (id: string) =>
-  ({ '--still-d': `url(/stills/${id}-d.jpg)`, '--still-p': `url(/stills/${id}-p.jpg)` }) as React.CSSProperties;
+  ({ '--still-d': `url(${base}/stills/${id}-d.jpg)`, '--still-p': `url(${base}/stills/${id}-p.jpg)` }) as React.CSSProperties;
 
 function Stats({ items }: { items: readonly { value: string; label: string }[] }) {
   return (

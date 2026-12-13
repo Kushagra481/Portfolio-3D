@@ -53,7 +53,7 @@ export const content = {
     linkedin: { label: 'LinkedIn', href: 'https://www.linkedin.com/in/kushagrashukla12' },
     leetcode: { label: 'LeetCode', href: 'https://leetcode.com/u/kushagra_shukla' },
     email: { label: 'Email', href: 'mailto:shuklakushagra678@gmail.com' },
-    resume: { label: 'Résumé', href: '/resume/' },
+    resume: { label: 'Résumé', href: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/resume/` },
   },
 
   openSource: [

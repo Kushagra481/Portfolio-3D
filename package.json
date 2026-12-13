@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build && node scripts/check-build.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "deploy": "bash scripts/deploy-pages.sh"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
