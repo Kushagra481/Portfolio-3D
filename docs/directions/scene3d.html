@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>3D direction still</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Geist+Mono:wght@400;500&display=swap">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;height:900px;overflow:hidden;position:relative;font-family:'Bricolage Grotesque',sans-serif}
+canvas{position:absolute;inset:0;z-index:1}
+.layer{position:absolute;inset:0;z-index:2;pointer-events:none}
+.under{position:absolute;inset:0;z-index:0}
+.num{font-family:'Geist Mono',monospace;letter-spacing:-.02em}
+.top{position:absolute;left:44px;right:44px;top:32px;display:flex;justify-content:space-between;font-size:16px;font-weight:500}
+.top nav{display:flex;gap:28px}
+a{color:inherit}
+.E{background:#D5D8DC;color:#121316}
+.E .acc{color:#E5481A}
+.E h1{position:absolute;left:44px;top:150px;font-size:132px;line-height:.86;font-weight:700;letter-spacing:-.045em;font-variation-settings:'opsz' 96}
+.E .lede{position:absolute;left:46px;top:420px;width:440px;font-size:21px;line-height:1.38;color:#2a2c30}
+.E .lede a{text-decoration-color:#E5481A;text-underline-offset:4px;text-decoration-thickness:2px}
+.E .foot{position:absolute;left:46px;bottom:40px;right:44px;display:flex;justify-content:space-between;font-size:15px;color:#4a4d52}
+.E .plabel{position:absolute;bottom:90px;width:360px;text-align:center}
+.E .plabel b{display:block;font-size:40px;font-weight:700;letter-spacing:-.03em;color:#121316}
+.E .plabel > span{font-size:15.5px;color:#3c3f44;line-height:1.4;display:block;margin-top:6px}
+.tag{font-size:12px;font-weight:600;border:1.5px solid currentColor;border-radius:99px;padding:2px 9px;vertical-align:middle;letter-spacing:.03em;margin-left:6px}
+.F{background:#0D0E11;color:#ECECE6}
+.F .acc{color:#FF6A3D}
+.F .giant{position:absolute;left:30px;top:170px;font-size:250px;line-height:.8;font-weight:700;letter-spacing:-.055em;color:#1F2126;font-variation-settings:'opsz' 96}
+.F .lede{position:absolute;left:46px;bottom:56px;width:500px;font-size:21px;line-height:1.38;color:#c6c6bf}
+.F .lede a{color:#FF6A3D;text-underline-offset:4px}
+.F .name{position:absolute;left:46px;top:120px;font-size:20px;font-weight:500}
+.F .side{position:absolute;right:44px;bottom:56px;text-align:right;font-size:15px;color:#8e8e88;line-height:1.7}
+.F .side b{color:#ECECE6;font-weight:500}
+.F h2{position:absolute;left:44px;top:120px;font-size:150px;font-weight:700;letter-spacing:-.05em;line-height:.85}
+.F .story{position:absolute;left:46px;top:300px;width:460px;font-size:20px;line-height:1.42;color:#c6c6bf}
+.F .stats{position:absolute;left:46px;bottom:130px;display:flex;gap:40px}
+.F .stats div{font-size:14px;color:#8e8e88}
+.F .stats .num{display:block;font-size:42px;color:#ECECE6;margin-bottom:4px}
+.F .cta{position:absolute;left:46px;bottom:56px;font-size:17px;display:flex;gap:28px}
+.F .cta a{color:#FF6A3D;text-underline-offset:4px}
+.note{position:absolute;font-size:13px;opacity:.6}
+</style></head><body>
+<div class="under" id="under"></div><div class="layer" id="ui"></div>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const q = new URLSearchParams(location.search), DIR = q.get('dir') || 'e', FRAME = q.get('frame') || 'hero';
+document.body.className = DIR.toUpperCase();
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(window.devicePixelRatio); renderer.setSize(1440, 900);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = DIR === 'e' ? 1.0 : 1.1;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04, 0.1, 100, { size: 512 }).texture;
+const cam = new THREE.PerspectiveCamera(32, 1440 / 900, 0.1, 100);
+let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+const M = {
+  orange: new THREE.MeshPhysicalMaterial({ color: '#FF5A1F', roughness: .32, clearcoat: 1, clearcoatRoughness: .08 }),
+  white: new THREE.MeshPhysicalMaterial({ color: '#F2F2EF', roughness: .28, clearcoat: 1, clearcoatRoughness: .1 }),
+  graphite: new THREE.MeshPhysicalMaterial({ color: '#1C1D21', roughness: .3, metalness: .2, clearcoat: 1, clearcoatRoughness: .1 }),
+  chrome: new THREE.MeshPhysicalMaterial({ color: '#ffffff', metalness: 1, roughness: .07 }),
+};
+function key(x, y, z, i = 2.2) { const l = new THREE.DirectionalLight('#fff', i); l.position.set(x, y, z); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.radius = 8; l.shadow.bias = -0.0005; const c = l.shadow.camera; c.left = -8; c.right = 8; c.top = 8; c.bottom = -8; scene.add(l); return l; }
+function ground(y, op = .22) { const g = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: op })); g.rotation.x = -Math.PI / 2; g.position.y = y; g.receiveShadow = true; scene.add(g); }
+function add(geo, mat, p, r = [0, 0, 0]) { const m = new THREE.Mesh(geo, mat); m.position.set(...p); m.rotation.set(...r); m.castShadow = m.receiveShadow = true; scene.add(m); return m; }
+function fib(n) { const P = [], g = Math.PI * (3 - Math.sqrt(5)); for (let i = 0; i < n; i++) { const y = 1 - (i / (n - 1)) * 2, r = Math.sqrt(1 - y * y), t = g * i; P.push(new THREE.Vector3(Math.cos(t) * r, y, Math.sin(t) * r)); } return P; }
+function globe(c, R, base, dotMat, arcMat, nArcs) {
+  const grp = new THREE.Group(); grp.position.copy(c); scene.add(grp);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(R * .97, 96, 64), base); core.castShadow = true; grp.add(core);
+  const dots = fib(900); const im = new THREE.InstancedMesh(new THREE.SphereGeometry(R * .012, 10, 8), dotMat, dots.length);
+  const m4 = new THREE.Matrix4(); dots.forEach((p, i) => { m4.setPosition(p.clone().multiplyScalar(R)); im.setMatrixAt(i, m4); }); grp.add(im);
+  for (let k = 0; k < nArcs; k++) {
+    const a = dots[Math.floor(rnd() * dots.length)]; const b = a.clone().add(new THREE.Vector3(rnd() - .5, rnd() - .5, rnd() - .5).multiplyScalar(.9)).normalize();
+    const pts = []; for (let t = 0; t <= 1.0001; t += .05) { const p = a.clone().lerp(b, t).normalize().multiplyScalar(R * (1 + .18 * Math.sin(Math.PI * t))); pts.push(p); }
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, R * .009, 8), arcMat); tube.castShadow = true; grp.add(tube);
+    [a, b].forEach(p => { const e = new THREE.Mesh(new THREE.SphereGeometry(R * .03, 16, 12), arcMat); e.position.copy(p.clone().multiplyScalar(R)); grp.add(e); });
+  }
+  grp.rotation.set(.35, -.6, .1); return grp;
+}
+function blob(r, detail, amp) {
+  const g = new THREE.SphereGeometry(r, 320, 240); const p = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = v.clone().normalize();
+    const d = amp * (Math.sin(n.x * 3.1 + 1.2) * Math.sin(n.y * 2.7 + .4) * Math.sin(n.z * 3.4 + 2.1) + .45 * Math.sin(n.x * 6.3 - n.z * 5.1 + .7) * Math.cos(n.y * 5.7));
+    v.copy(n.multiplyScalar(r * (1 + d))); p.setXYZ(i, v.x, v.y, v.z); }
+  g.computeVertexNormals(); return g;
+}
+const ui = h => { document.getElementById('ui').innerHTML = h; };
+const top = acc => `<div class="top"><span>Kushagra Shukla</span><nav><span>Open source</span><span>Work</span><span>Projects</span><span class="acc">Résumé</span></nav></div>`;
+
+if (DIR === 'e' && FRAME === 'hero') {
+  cam.position.set(0, 3.2, 13.5); cam.lookAt(0.6, 0.2, 0);
+  scene.add(new THREE.AmbientLight('#fff', .25)); key(-4, 9, 6, 2.0); ground(-1.6, .2);
+  const mats = [M.orange, M.white, M.white, M.graphite, M.white, M.orange];
+  const placed = [];
+  for (let i = 0; i < 34; i++) {
+    const big = i < 6; const r = big ? .75 + rnd() * .55 : .22 + rnd() * .38; let p, tries = 0;
+    do { p = new THREE.Vector3(3.2 + (rnd() - .5) * 5.2, -1.6 + r + rnd() * 3.4 * (big ? .4 : 1), (rnd() - .5) * 4.5); tries++; } while (tries < 200 && placed.some(([q, qr]) => q.distanceTo(p) < (qr + r) * 1.02));
+    placed.push([p, r]); const m = mats[Math.floor(rnd() * mats.length)];
+    if (rnd() < .3 && !big) add(new THREE.CapsuleGeometry(r * .6, r * 1.4, 12, 32), m, p.toArray(), [rnd() * 3, rnd() * 3, rnd() * 3]);
+    else add(new THREE.SphereGeometry(r, 64, 48), m, p.toArray());
+  }
+  add(new THREE.TorusGeometry(.7, .26, 48, 96), M.orange, [5.4, 2.4, .5], [1.1, .3, .4]);
+  ui(top() + `<h1>Kushagra<br>Shukla</h1>
+    <p class="lede">I study AI/ML at SRM KTR, Chennai, class of <span class="num">2027</span>. I write reconstruction code for <a href="#">deepinv</a> and I'm building a Gaussian Splatting SLAM.</p>
+    <div class="foot"><span><span class="num">4</span> merged PRs in deepinv · CGPA <span class="num">9.20</span></span><span>Drag the shapes. Scroll for the work.</span></div>`);
+}
+if (DIR === 'e' && FRAME === 'proj') {
+  cam.position.set(0, 2.2, 15); cam.lookAt(0, .6, 0);
+  scene.add(new THREE.AmbientLight('#fff', .25)); key(-3, 10, 7, 2.0); ground(-1.2, .2);
+  // pedestals
+  [-4.6, 0, 4.6].forEach(x => add(new THREE.CylinderGeometry(1.25, 1.25, .5, 96), M.white, [x, -0.95, 0]));
+  // Synapse: many small spheres condensing into one
+  const core = add(new THREE.SphereGeometry(.55, 64, 48), M.orange, [-4.6, 1.0, 0]);
+  for (let i = 0; i < 70; i++) { const d = new THREE.Vector3(rnd() - .5, rnd() - .5, rnd() - .5).normalize(); const r = .85 + rnd() * .75; const p = d.multiplyScalar(r).add(core.position); add(new THREE.SphereGeometry(.06 + .1 * rnd() * (1.6 - r * .6), 24, 16), rnd() < .25 ? M.graphite : M.white, p.toArray()); }
+  // Aether
+  globe(new THREE.Vector3(0, 1.0, 0), 1.25, M.graphite, M.white, M.orange, 12);
+  // Amari: gaussian-ish ellipsoids
+  for (let i = 0; i < 260; i++) { const p = new THREE.Vector3((rnd() - .5) * 2.4, (rnd() - .5) * 2.2, (rnd() - .5) * 1.8); if (p.length() > 1.3) continue; const e = add(new THREE.SphereGeometry(.12, 20, 14), rnd() < .2 ? M.orange : (rnd() < .5 ? M.white : M.graphite), [4.6 + p.x, 1.0 + p.y, p.z], [rnd() * 3, rnd() * 3, 0]); e.scale.set(1 + rnd() * 1.6, .45 + rnd() * .4, .7); }
+  ui(top() + `<div class="plabel" style="left:118px"><b>Synapse</b><span>Project memory outside any one coding agent, served over MCP. <a href="#">Code</a></span></div>
+    <div class="plabel" style="left:540px"><b>Aether</b><span>Predicts disaster cascades. <span class="num">0.962</span> ROC-AUC after I fixed a label leak. <a href="#">Live</a> · <a href="#">Code</a></span></div>
+    <div class="plabel" style="left:962px"><b>Amari <span class="tag">In progress</span></b><span>Gaussian Splatting SLAM on RGB-D. <span class="num">0.1016</span> m mean tracking error, TUM fr1/xyz.</span></div>
+    <span class="note" style="left:44px;top:84px;font-size:15px;opacity:.75">Three projects · illustrations</span>`);
+}
+if (DIR === 'f' && FRAME === 'hero') {
+  cam.position.set(0, 0, 11); cam.lookAt(0, 0, 0);
+  const rim = new THREE.DirectionalLight('#fff', 3); rim.position.set(5, 4, -3); scene.add(rim);
+  const kl = new THREE.DirectionalLight('#ffd9c8', 1.5); kl.position.set(-4, 2, 6); scene.add(kl);
+  scene.environmentIntensity = .55;
+  const top2 = new THREE.PointLight('#ffffff', 60, 30); top2.position.set(2, 6, 5); scene.add(top2);
+  const ink = new THREE.MeshPhysicalMaterial({ color: '#15161A', roughness: .38, metalness: .1, clearcoat: 1, clearcoatRoughness: .08 });
+  add(blob(2.0, 40, .14), ink, [2.6, .1, 0], [.3, .5, 0]);
+  add(new THREE.SphereGeometry(.6, 64, 48), M.orange, [3.5, 1.35, 1.9]);
+  add(new THREE.SphereGeometry(.26, 48, 32), M.white, [.6, -1.9, 1.6]);
+  const rim2 = new THREE.DirectionalLight('#ff8a5c', 2.2); rim2.position.set(-6, -2, -4); scene.add(rim2);
+  document.getElementById('under').innerHTML = `<div class="giant">Kushagra<br>Shukla</div>`;
+  ui(top() + `<p class="lede">I study AI/ML at SRM KTR, Chennai, class of <span class="num">2027</span>. I write reconstruction code for <a href="#">deepinv</a> and I'm building a Gaussian Splatting SLAM.</p>
+    <div class="side"><b class="num">4</b> merged PRs in deepinv<br>CGPA <b class="num">9.20</b></div>`);
+}
+if (DIR === 'f' && FRAME === 'proj') {
+  cam.position.set(0, 0, 11); cam.lookAt(0, 0, 0);
+  const rim = new THREE.DirectionalLight('#fff', 2.5); rim.position.set(5, 4, -3); scene.add(rim);
+  const kl = new THREE.DirectionalLight('#fff', 1.2); kl.position.set(-4, 2, 6); scene.add(kl);
+  globe(new THREE.Vector3(2.9, -0.1, 0), 1.95, M.graphite, M.white, M.orange, 18);
+  ui(top() + `<h2>Aether</h2>
+    <p class="story">Predicts when one disaster will trigger another. I found a label leak in the original notebook model. Under a fixed evaluation that design scores <span class="num">0.557</span>; the one I deployed scores <span class="num">0.962</span>.</p>
+    <div class="stats"><div><span class="num">0.962</span>test ROC-AUC</div><div><span class="num">0.925</span>hard negatives</div><div><span class="num">5,629</span>events</div></div>
+    <div class="cta"><a href="#">Live demo (wakes in about a minute)</a><a href="#">Code</a></div>
+    <span class="note" style="left:46px;top:440px">Illustration. It predicts rule-defined cascades.</span>`);
+}
+await document.fonts.ready;
+renderer.render(scene, cam); window.READY = true;
+</script></body></html>
