@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Direction still 2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Geist+Mono:wght@400;500&display=swap">
+<script src="cloud.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;height:900px;overflow:hidden;position:relative}
+canvas{position:absolute;inset:0}
+#ui{position:absolute;inset:0}
+.num{font-family:'Geist Mono',monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+a{color:inherit}
+/* C: Denoise (dark) */
+.C{background:#0F0F0E;color:#EDEDE8;font-family:'Bricolage Grotesque',sans-serif}
+.C .top{position:absolute;left:48px;right:48px;top:34px;display:flex;justify-content:space-between;font-size:16px;font-weight:500}
+.C .top nav{display:flex;gap:28px}
+.C .top a{text-decoration:none}
+.C .top a.acc{color:#FF5B2E}
+.C .lede{position:absolute;left:48px;bottom:48px;width:540px;font-size:22px;line-height:1.35;font-weight:400;color:#cfcfc8}
+.C .lede a{color:#FF5B2E;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.C .hint{position:absolute;font-size:13px;color:#8d8d86}
+.C .side{position:absolute;right:48px;bottom:48px;text-align:right;font-size:15px;color:#8d8d86;line-height:1.6}
+.C .side b{color:#EDEDE8;font-weight:500}
+.C h2{position:absolute;left:48px;top:120px;font-size:200px;font-weight:700;letter-spacing:-.045em;line-height:.85;font-variation-settings:'opsz' 96}
+.C .story{position:absolute;left:52px;top:330px;width:500px;font-size:21px;line-height:1.4;color:#cfcfc8}
+.C .stats{position:absolute;left:52px;bottom:120px;display:flex;gap:44px}
+.C .stats div{font-size:14px;color:#8d8d86;line-height:1.3}
+.C .stats .num{display:block;font-size:44px;color:#EDEDE8;margin-bottom:6px}
+.C .stats .was{color:#8d8d86;text-decoration:line-through;text-decoration-thickness:2px}
+.C .cta{position:absolute;left:52px;bottom:52px;font-size:17px;display:flex;gap:30px}
+.C .cta a{color:#FF5B2E;text-underline-offset:4px}
+/* D: Studio white */
+.D{background:#F4F5F6;color:#0B0B0B;font-family:'Archivo',sans-serif}
+.D .top{position:absolute;left:40px;right:40px;top:30px;display:flex;justify-content:space-between;font-size:15px;font-weight:600;font-stretch:100%}
+.D .top nav{display:flex;gap:26px}.D .top a{text-decoration:none}
+.D .big{position:absolute;left:30px;font-weight:900;font-stretch:62%;font-size:330px;line-height:.8;letter-spacing:-.02em;text-transform:uppercase}
+.D .lede{position:absolute;left:40px;bottom:40px;width:470px;font-size:19px;line-height:1.4;font-weight:500}
+.D .lede a{text-decoration:underline;text-decoration-color:#FF4F00;text-decoration-thickness:2px;text-underline-offset:3px}
+.D .side{position:absolute;right:40px;bottom:40px;font-size:15px;font-weight:600;text-align:right;line-height:1.6}
+.D .side a{color:#FF4F00}
+.D .list{position:absolute;left:40px;right:40px;top:150px;list-style:none}
+.D .list li{display:grid;grid-template-columns:1fr 380px;align-items:end;border-top:2px solid #0B0B0B;padding:10px 0 14px}
+.D .list li:last-child{border-bottom:2px solid #0B0B0B}
+.D .list .t{font-weight:900;font-stretch:62%;font-size:150px;line-height:.82;text-transform:uppercase}
+.D .list .m{font-size:16px;line-height:1.4;font-weight:500;padding-bottom:8px}
+.D .list .on .t{color:#FF4F00}
+.D .tag{display:inline-block;font-size:13px;font-weight:700;border:1.5px solid currentColor;padding:2px 8px;margin-left:12px;vertical-align:middle;letter-spacing:.04em}
+.D h3{position:absolute;left:40px;top:84px;font-size:15px;font-weight:600}
+</style></head><body>
+<canvas id="c" width="2880" height="1800" style="width:1440px;height:900px"></canvas><div id="ui"></div>
+<script>
+const q = new URLSearchParams(location.search), DIR = q.get('dir') || 'c', FRAME = q.get('frame') || 'hero';
+document.body.className = DIR.toUpperCase();
+const ctx = document.getElementById('c').getContext('2d'); ctx.scale(2, 2); const r = rng(11);
+function sphere(n) { const P = [], g = Math.PI * (3 - Math.sqrt(5)); for (let i = 0; i < n; i++) { const y = 1 - (i / (n - 1)) * 2, rad = Math.sqrt(1 - y * y), t = g * i; P.push([Math.cos(t) * rad, y, Math.sin(t) * rad]); } return P; }
+function rot([x, y, z], a, b) { let X = x * Math.cos(a) + z * Math.sin(a), Z = -x * Math.sin(a) + z * Math.cos(a); let Y = y * Math.cos(b) - Z * Math.sin(b); Z = y * Math.sin(b) + Z * Math.cos(b); return [X, Y, Z]; }
+function drawGlobe(cx, cy, R, fg, back, acc, nArcs) {
+  const P = sphere(5200).map(p => rot(p, 0.6, 0.35));
+  for (const [x, y, z] of P) { const front = z > 0; ctx.fillStyle = front ? fg : back; const s = front ? 1.8 : 1.1; ctx.fillRect(cx + x * R - s / 2, cy - y * R - s / 2, s, s); }
+  const rr = rng(5); ctx.strokeStyle = acc; ctx.lineWidth = 1.6;
+  for (let k = 0; k < nArcs; k++) {
+    let a = sphere(400)[Math.floor(rr() * 400)], d = a.map(v => v + (rr() - .5) * .5); const L = Math.hypot(...d); d = d.map(v => v / L);
+    ctx.beginPath(); let vis = false;
+    for (let t = 0; t <= 1.001; t += .04) { let p = a.map((v, i) => v + (d[i] - v) * t); const l = Math.hypot(...p); const h = 1 + .1 * Math.sin(Math.PI * t); p = rot(p.map(v => v / l * h), 0.6, 0.35); if (p[2] < 0) { vis = false; continue; } const X = cx + p[0] * R, Y = cy - p[1] * R; vis ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); vis = true; }
+    ctx.stroke();
+  }
+}
+document.fonts.ready.then(() => (DIR === 'c' ? C : D)());
+
+function C() {
+  if (FRAME === 'hero') {
+    // background grain
+    for (let i = 0; i < 26000; i++) { const g = 40 + r() * 60; ctx.fillStyle = `rgb(${g},${g},${g - 2})`; ctx.fillRect(r() * 1440, r() * 900, 1.3, 1.3); }
+    const pts = sampleText('Kushagra\nShukla', "700 300px 'Bricolage Grotesque'", 1340, 600, 30000, r);
+    const lx = 900, ly = 430, LR = 210;
+    for (const [px, py] of pts) {
+      const X0 = 40 + px * 1340, Y0 = 110 + py * 600; const d = Math.hypot(X0 - lx, Y0 - ly); const k = Math.min(1, Math.max(0, (d - LR + 40) / 120));
+      const X = X0 + gauss(r) * 11 * k, Y = Y0 + gauss(r) * 11 * k; const v = Math.round(237 - 120 * k);
+      ctx.fillStyle = `rgb(${v},${v},${v - 4})`; const s = 1.7 - .4 * k; ctx.fillRect(X - s / 2, Y - s / 2, s, s);
+    }
+    ctx.strokeStyle = '#FF5B2E'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(lx, ly, LR, 0, Math.PI * 2); ctx.stroke();
+    ui(`<div class="top"><span>Kushagra Shukla</span><nav><a href="#">Open source</a><a href="#">Work</a><a href="#">Projects</a><a class="acc" href="#">Résumé</a></nav></div>
+      <span class="hint" style="left:${lx + LR + 14}px;top:${ly - 8}px">Move to denoise</span>
+      <p class="lede">I study AI/ML at SRM KTR, Chennai, class of <span class="num">2027</span>. I write reconstruction code for <a href="#">deepinv</a> and I'm building a Gaussian Splatting SLAM.</p>
+      <div class="side"><b class="num">4</b> merged PRs in deepinv<br><b class="num">9.20</b> CGPA</div>`);
+  } else {
+    drawGlobe(1010, 430, 330, '#d9d9d2', '#3a3a37', '#FF5B2E', 26);
+    ui(`<div class="top"><span>Kushagra Shukla</span><nav><a href="#">Open source</a><a href="#">Work</a><a href="#">Projects</a><a class="acc" href="#">Résumé</a></nav></div>
+      <h2>Aether</h2>
+      <p class="story">Predicts when one disaster will trigger another. I found a label leak in the original notebook model. Under a fixed evaluation that design scores <span class="num">0.557</span>; the one I deployed scores <span class="num">0.962</span>.</p>
+      <div class="stats"><div><span class="num">0.962</span>test ROC-AUC</div><div><span class="num">0.925</span>hard negatives</div><div><span class="num">5,629</span>events</div><div><span class="num">583</span>cascade chains</div></div>
+      <div class="cta"><a href="#">Live demo (first load takes about a minute)</a><a href="#">Code</a></div>
+      <span class="hint" style="left:900px;top:820px">Illustration: cascade links between GDIS events. Predicts rule-defined cascades.</span>`);
+  }
+}
+
+function D() {
+  if (FRAME === 'hero') {
+    ui(`<div class="top"><span>Kushagra Shukla</span><nav><a href="#">Open source</a><a href="#">Work</a><a href="#">Projects</a><a href="#" style="color:#FF4F00">Résumé</a></nav></div>
+      <div class="big" style="top:110px">Kushagra</div><div class="big" style="top:370px">Shukla</div>
+      <p class="lede">I study AI/ML at SRM KTR, Chennai, class of <span class="num">2027</span>. I write reconstruction code for <a href="#">deepinv</a> and I'm building a Gaussian Splatting SLAM.</p>
+      <div class="side"><span class="num">4</span> merged PRs · <span class="num">9.20</span> CGPA<br><a href="#">GitHub</a> · <a href="#">LinkedIn</a> · <a href="#">Email</a></div>`);
+    // object over type: torus of dots, occluding with background halo
+    const cx = 1060, cy = 420, P = [];
+    for (let i = 0; i < 34000; i++) { const u = r() * Math.PI * 2, v = r() * Math.PI * 2, R = 190, rr2 = 78; let p = [(R + rr2 * Math.cos(v)) * Math.cos(u), rr2 * Math.sin(v), (R + rr2 * Math.cos(v)) * Math.sin(u)]; p = rot(p.map(x => x / 270), 0.4, 1.0); P.push(p); }
+    P.sort((a, b) => a[2] - b[2]);
+    for (const [x, y, z] of P) { const X = cx + x * 270, Y = cy - y * 270; const sh = (z + 1) / 2; ctx.fillStyle = '#F4F5F6'; ctx.beginPath(); ctx.arc(X, Y, 2.1, 0, 7); ctx.fill(); const v = Math.round(10 + 150 * (1 - sh)); ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(X - .9, Y - .9, 1.8, 1.8); }
+    document.getElementById('ui').insertAdjacentHTML('beforeend', `<span style="position:absolute;left:${cx-80}px;top:${cy+262}px;font-size:13px;font-weight:600;color:#6b6b6b;z-index:2">Illustration: shading = depth</span>`);
+    document.getElementById('c').style.zIndex = 1;
+  } else {
+    ui(`<div class="top"><span>Kushagra Shukla</span><nav><a href="#">Open source</a><a href="#">Work</a><a href="#">Projects</a><a href="#" style="color:#FF4F00">Résumé</a></nav></div>
+      <h3>Three projects</h3>
+      <ul class="list">
+        <li><span class="t">Synapse</span><span class="m">Project memory that outlives any one coding agent. Builds a task packet any agent can read over MCP. <a href="#">Code</a></span></li>
+        <li class="on"><span class="t">Aether</span><span class="m">Predicts disaster cascades. Found a label leak: <span class="num">0.557</span> → <span class="num">0.962</span> ROC-AUC. <a href="#">Live</a> (about a minute to wake) · <a href="#">Code</a></span></li>
+        <li><span class="t">Amari<span class="tag">IN PROGRESS</span></span><span class="m">Gaussian Splatting SLAM on RGB-D. <span class="num">0.1016</span> m mean tracking error on TUM fr1/xyz.</span></li>
+      </ul>`);
+    drawGlobe(830, 420, 170, '#0B0B0B', '#c9cacc', '#FF4F00', 18);
+    document.getElementById('c').style.zIndex = 1;
+  }
+}
+function ui(h) { document.getElementById('ui').innerHTML = h; window.READY = true; }
+</script></body></html>
