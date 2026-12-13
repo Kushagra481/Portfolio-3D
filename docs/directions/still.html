@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Direction still</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Geist+Mono:wght@400;500&family=Spectral:ital,wght@0,400;0,600;1,400;1,600&display=swap">
+<script src="cloud.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;height:900px;overflow:hidden;position:relative}
+canvas{position:absolute;inset:0}
+.num{font-family:'Geist Mono',monospace;font-variant-numeric:tabular-nums}
+a{color:inherit}
+/* ---------- A: contact sheet ---------- */
+.A{background:#E6E7E3;color:#151515;font-family:'Archivo',sans-serif;font-stretch:100%}
+.A .cap{position:absolute;left:64px;top:722px;width:760px}
+.A h1{font-size:68px;font-weight:780;font-stretch:72%;letter-spacing:-.01em;line-height:.95;text-transform:uppercase}
+.A .lede{margin-top:14px;font-size:19px;line-height:1.4;max-width:62ch}
+.A .lede a{text-decoration-color:#C21F1F;text-decoration-thickness:2px;text-underline-offset:3px}
+.A .links{position:absolute;left:900px;top:730px;font-size:16px;line-height:1.9;font-stretch:90%}
+.A .links a{color:#C21F1F;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.A .illus{position:absolute;font-size:12px;font-stretch:80%;letter-spacing:.06em;text-transform:uppercase;color:#7c7d79}
+.A .os-cap{position:absolute;left:64px;top:716px;width:600px}
+.A .os-cap h2{font-size:40px;font-weight:780;font-stretch:72%;text-transform:uppercase;line-height:1}
+.A .prs{margin-top:12px;font-size:15px;line-height:1.55;list-style:none}
+.A .prs li{display:grid;grid-template-columns:62px 1fr 150px;gap:10px}
+.A .prs .st{text-align:right;font-size:13px}
+.A .slider{position:absolute;left:720px;top:730px;width:440px;font-size:15px}
+/* ---------- B: survey sheet ---------- */
+.B{background:#ECEEE6;color:#1D2420;font-family:'Spectral',serif}
+.B .tb{position:absolute;left:64px;bottom:64px;width:620px;border:1.5px solid #1D2420;padding:22px 26px;background:#ECEEE6}
+.B h1{font-size:60px;font-weight:600;line-height:1;letter-spacing:-.015em}
+.B .lede{margin-top:12px;font-size:20px;line-height:1.45}
+.B .lede i{font-style:italic}
+.B a{color:#1F55A0;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.B .row{margin-top:12px;display:flex;gap:22px;font-size:17px}
+.B .legend{position:absolute;right:64px;bottom:64px;width:300px;border:1.5px solid #1D2420;padding:16px 18px;font-size:15px;background:#ECEEE6}
+.B .legend h3{font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.B .ramp{height:10px;margin:4px 0}
+.B .idx{position:absolute;right:64px;top:64px;width:300px;border:1.5px solid #1D2420;background:#ECEEE6;padding:12px 14px 10px}
+.B .idx h3{font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.B .illus{position:absolute;font-style:italic;font-size:14px;color:#55605a}
+.B .os-col{position:absolute;left:64px;top:64px;width:500px;border:1.5px solid #1D2420;padding:22px 26px;background:#ECEEE6}
+.B .os-col h2{font-size:40px;font-weight:600;line-height:1.05}
+.B .prs{margin-top:12px;list-style:none;font-size:16.5px;line-height:1.45}
+.B .prs li{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:6px 0;border-top:1px solid #c6ccbf}
+.B .prs .st{font-size:13px;display:block}
+</style></head>
+<body>
+<canvas id="c" width="2880" height="1800" style="width:1440px;height:900px"></canvas>
+<div id="ui"></div>
+<script>
+const q = new URLSearchParams(location.search), DIR = q.get('dir') || 'a', FRAME = q.get('frame') || 'hero';
+document.body.className = DIR.toUpperCase();
+const cv = document.getElementById('c'), ctx = cv.getContext('2d'); ctx.scale(2, 2);
+const r = rng(42);
+const PRS = [
+  ['#1228','RecoveryCoefficient metric','merged','07.2026'],
+  ['#1326','SmoothedTVPrior','merged','09.2026'],
+  ['#1429','Matplotlib rcParams leak fix','merged','10.2026'],
+  ['#1466','complex dtype fix','merged','11.2026'],
+  ['#1518','AnatomicalPrior + BrainWeb demo','open',''],
+  ['#1482','Levin2009 deblurring dataset','open',''],
+];
+document.fonts.ready.then(() => (DIR === 'a' ? A : B)());
+
+// ============ A: CONTACT SHEET ============
+function A() {
+  const grey = z => lerpHex(['#141414', '#5f605c', '#a9aaa5'], z);
+  const sepia = e => lerpHex(['#9a6a3a', '#7a4316'], e);
+  // film strip
+  const sy = 84, sh = 600;
+  ctx.fillStyle = '#121212'; ctx.fillRect(0, sy, 1440, sh);
+  ctx.fillStyle = '#E6E7E3';
+  for (let x = 10; x < 1440; x += 34) { rr(x, sy + 12, 16, 22, 3); rr(x, sy + sh - 34, 16, 22, 3); }
+  // edge print
+  ctx.fillStyle = '#7d7e7a'; ctx.font = '500 13px Archivo'; ctx.letterSpacing = '2px';
+  const frames = FRAME === 'hero' ? [[64, 960, 'KF 0'], [1000, 960, 'KF 1']] : [[-660, 960, 'KF 0'], [340, 960, 'KF 1'], [1340, 960, 'KF 2']];
+  frames.forEach(([x, w, l]) => { ctx.fillText(l + '      K S  2 0 2 7', x + 8, sy + 60 - 8); ctx.fillText(l.replace(' ', '') + 'A', x + w - 80, sy + sh - 44); });
+  const fy = sy + 64, fh = sh - 128;
+  frames.forEach(([x, w], i) => { ctx.fillStyle = '#E2E3DF'; ctx.fillRect(x, fy, w - 40, fh); });
+  if (FRAME === 'hero') {
+    const pts = sampleText('KUSHAGRA\nSHUKLA', "800 230px Archivo", 980, 470, 15000, r);
+    ctx.save(); ctx.beginPath(); ctx.rect(64, fy, 920, fh); ctx.clip();
+    drawCloud(ctx, pts.map(p => [p[0] * 0.96 + 0.02, p[1]]), { box: [80, fy + 20, 880, fh - 40], noise: 0.07, depthColor: grey, errColor: sepia, errThresh: .5, size: 1.9, depth: p => 0.5 + 0.45 * Math.sin(p[0] * 5 + p[1] * 2) * 0.9, tilt: 0.04, seed: 3 });
+    ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(1000, fy, 440, fh); ctx.clip();
+    drawCloud(ctx, samplePhantom(5000, r), { box: [1040, fy + 30, 400, fh - 60], noise: 1.0, depthColor: grey, errColor: sepia, errThresh: .8, size: 1.6, depth: p => 1 - p[2], seed: 9 });
+    ctx.restore();
+    // grease pencil: circle on frame 0 label, trajectory map
+    marker(() => { ctx.ellipse(103, sy + 47, 34, 15, -0.08, 0, Math.PI * 2); });
+    trajMap(1236, 760, 0);
+    ui(`<div class="cap"><h1>Kushagra Shukla</h1><p class="lede">I study AI/ML at SRM KTR, Chennai (class of <span class="num">2027</span>, CGPA <span class="num">9.20</span>). I contribute to <a href="#">deepinv</a>, and I'm building a Gaussian Splatting SLAM system.</p></div>
+      <div class="links"><a href="#">Résumé</a><br><a href="#">GitHub</a><br><a href="#">Email</a></div>
+      <span class="illus" style="left:76px;top:${fy + fh - 22}px">Point cloud of my name, mid-optimisation · grey = depth · brown = residual</span>`);
+  } else {
+    ctx.save(); ctx.beginPath(); ctx.rect(340, fy, 920, fh); ctx.clip();
+    drawCloud(ctx, samplePhantom(14000, r), { box: [560, fy + 18, 480, fh - 36], noise: 0.06, depthColor: grey, errColor: sepia, errThresh: .5, size: 1.8, depth: p => 1 - p[2] * 0.9, seed: 5 });
+    ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(0, fy, 300, fh); ctx.clip();
+    drawCloud(ctx, sampleText('KUSHAGRA\nSHUKLA', "800 230px Archivo", 980, 470, 9000, r), { box: [-640, fy + 20, 880, fh - 40], noise: 0.5, depthColor: grey, errColor: sepia, size: 1.7, seed: 4 });
+    ctx.restore();
+    marker(() => { ctx.ellipse(378, sy + 47, 34, 15, 0.05, 0, Math.PI * 2); });
+    trajMap(1236, 760, 1);
+    ui(`<div class="os-cap"><h2>Open source</h2><ul class="prs">${PRS.slice(0, 5).map(p => `<li><span class="num">${p[0]}</span><a href="#">${p[1]}</a><span class="st num" style="color:${p[2] === 'open' ? '#7c7d79' : '#151515'}">${p[2]} ${p[3]}</span></li>`).join('')}</ul></div>
+      <div class="slider"><div style="display:flex;justify-content:space-between"><span>Drag to reconstruct. Regulariser weight</span><span class="num">λ = 0.042</span></div>
+      <svg width="440" height="34" style="margin-top:8px"><line x1="0" y1="17" x2="440" y2="17" stroke="#151515" stroke-width="1.5"/><line x1="0" y1="11" x2="0" y2="23" stroke="#151515"/><line x1="440" y1="11" x2="440" y2="23" stroke="#151515"/><circle cx="186" cy="17" r="9" fill="#E6E7E3" stroke="#C21F1F" stroke-width="2.5"/></svg>
+      <p style="font-size:13px;color:#5a5b57;margin-top:6px">Illustration: TV-regularised reconstruction of a synthetic Shepp-Logan phantom with deepinv.</p></div>`);
+  }
+  function rr(x, y, w, h, k) { ctx.beginPath(); ctx.roundRect(x, y, w, h, k); ctx.fill(); }
+  function marker(path) { ctx.save(); ctx.strokeStyle = '#C21F1F'; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.globalAlpha = .9; ctx.beginPath(); path(); ctx.stroke(); ctx.restore(); }
+  function trajMap(x, y, cur) {
+    const K = [[0, 60], [38, 8], [95, 0], [140, 34], [128, 92], [52, 104]];
+    ctx.save(); ctx.strokeStyle = '#151515'; ctx.lineWidth = 1.3; ctx.beginPath();
+    K.forEach(([a, b], i) => i ? ctx.lineTo(x + a, y + b) : ctx.moveTo(x + a, y + b)); ctx.lineTo(x + K[0][0], y + K[0][1]); ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); K.slice(0, cur + 1).forEach(([a, b], i) => i ? ctx.lineTo(x + a, y + b) : ctx.moveTo(x + a, y + b)); ctx.stroke();
+    ctx.font = '600 12px Archivo'; ctx.fillStyle = '#151515';
+    K.forEach(([a, b], i) => { ctx.fillRect(x + a - 3, y + b - 3, 6, 6); ctx.fillText(i, x + a + 7, y + b - 5); });
+    ctx.restore();
+    marker(() => ctx.arc(x + K[cur][0], y + K[cur][1], 11, 0, Math.PI * 2));
+  }
+}
+
+// ============ B: SURVEY SHEET ============
+function B() {
+  const hyp = z => lerpHex(['#3d2a17', '#8a5a2b', '#c49a4f', '#9aab6c', '#4f7b58', '#2f5a4a'], z);
+  const mag = e => lerpHex(['#d0479a', '#a3135f'], e);
+  // grid + neat line
+  ctx.strokeStyle = '#d3d8cb'; ctx.lineWidth = 1;
+  for (let x = 28; x < 1440; x += 72) { ctx.beginPath(); ctx.moveTo(x, 28); ctx.lineTo(x, 872); ctx.stroke(); }
+  for (let y = 28; y < 900; y += 72) { ctx.beginPath(); ctx.moveTo(28, y); ctx.lineTo(1412, y); ctx.stroke(); }
+  ctx.strokeStyle = '#1D2420'; ctx.lineWidth = 1.5; ctx.strokeRect(28, 28, 1384, 844); ctx.lineWidth = .8; ctx.strokeRect(22, 22, 1396, 856);
+  for (let x = 28; x <= 1412; x += 72) { ctx.beginPath(); ctx.moveTo(x, 22); ctx.lineTo(x, 34); ctx.moveTo(x, 866); ctx.lineTo(x, 878); ctx.stroke(); }
+  if (FRAME === 'hero') {
+    const pts = sampleText('Kushagra\nShukla', "600 250px Spectral", 1000, 520, 17000, r);
+    contours(720, 360);
+    drawCloud(ctx, pts, { box: [150, 60, 880, 500], noise: 0.07, depthColor: hyp, errColor: mag, errThresh: .5, size: 2.0, depth: p => Math.min(1, Math.max(0, 0.15 + 0.7 * p[0] + 0.15 * Math.sin(p[1] * 6))), tilt: 0.05, seed: 3 });
+    ui(`<div class="tb"><h1>Kushagra Shukla</h1><p class="lede">I study AI/ML at SRM KTR, Chennai <i>(class of <span class="num">2027</span>, CGPA <span class="num">9.20</span>)</i>. I contribute to <a href="#">deepinv</a>, and I'm building a Gaussian Splatting SLAM system.</p>
+        <div class="row"><a href="#">Résumé</a><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">Email</a></div></div>
+      ${legend()}${idx(0)}
+      <span class="illus" style="left:160px;top:570px">Illustration: my name as a point cloud, mid-optimisation.</span>`);
+  } else {
+    contours(1000, 430);
+    drawCloud(ctx, samplePhantom(15000, r), { box: [740, 110, 520, 560], noise: 0.06, depthColor: hyp, errColor: mag, errThresh: .5, size: 1.9, depth: p => 1 - p[2] * 0.95, seed: 5 });
+    ui(`<div class="os-col"><h2>Sheet 1. Open source</h2><ul class="prs">${PRS.map(p => `<li><span class="num">${p[0]}</span><span><a href="#">${p[1]}</a><span class="st num" style="color:${p[2] === 'open' ? '#55605a' : '#1D2420'}">deepinv · ${p[2]}${p[3] ? ' ' + p[3] : ''}</span></span></li>`).join('')}</ul></div>
+      <div class="legend" style="width:520px;right:180px"><h3>Reconstruct it</h3><div style="display:flex;justify-content:space-between"><span>Regulariser weight</span><span class="num">λ = 0.042</span></div>
+      <svg width="484" height="30" style="margin-top:6px"><line x1="0" y1="15" x2="484" y2="15" stroke="#1D2420" stroke-width="1.5"/>${[0,1,2,3,4].map(i=>`<line x1="${i*121}" y1="9" x2="${i*121}" y2="21" stroke="#1D2420"/>`).join('')}<rect x="196" y="6" width="12" height="18" fill="#1F55A0"/></svg>
+      <p style="font-style:italic;font-size:14px;color:#55605a;margin-top:4px">Illustration: TV-regularised reconstruction of a synthetic Shepp-Logan phantom. Colour = depth; magenta = residual.</p></div>
+      ${idx(1)}`);
+  }
+  function contours(cx, cy) { ctx.strokeStyle = '#cdd3c3'; ctx.lineWidth = 1; for (let k = 1; k < 6; k++) { ctx.beginPath(); for (let a = 0; a <= 6.3; a += .05) { const rr = k * 52 * (1 + .12 * Math.sin(a * 3 + k) + .06 * Math.cos(a * 5 - k)); const X = cx + rr * 1.5 * Math.cos(a), Y = cy + rr * .8 * Math.sin(a); a ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); } ctx.closePath(); ctx.stroke(); } }
+  function legend() { return `<div class="legend"><h3>Legend</h3><div>Depth</div><div class="ramp" style="background:linear-gradient(90deg,#3d2a17,#8a5a2b,#c49a4f,#9aab6c,#4f7b58,#2f5a4a)"></div><div style="display:flex;justify-content:space-between;font-size:13px"><span>near</span><span>far</span></div><div style="margin-top:8px;display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;background:#b8237a;display:inline-block"></span>Residual above threshold</div></div>`; }
+  function idx(cur) {
+    const K = [[14, 70], [52, 26], [120, 16], [178, 46], [150, 104], [60, 110]]; const names = ['Hero', 'Open source', 'Experience', 'Projects', 'Achievements', 'Contact'];
+    const path = K.map(([a, b], i) => (i ? 'L' : 'M') + a + ' ' + b).join(' ') + ' Z';
+    return `<nav class="idx" aria-label="Trajectory"><h3>Trajectory · sheet <span class="num">${cur}</span> of <span class="num">5</span></h3>
+      <svg width="270" height="130" style="display:block;margin-top:4px"><path d="${path}" fill="none" stroke="#1D2420" stroke-width="1" stroke-dasharray="3 4"/>
+      <path d="${K.slice(0, cur + 1).map(([a, b], i) => (i ? 'L' : 'M') + a + ' ' + b).join(' ')}" fill="none" stroke="#1D2420" stroke-width="2"/>
+      ${K.map(([a, b], i) => `<g><rect x="${a - 4}" y="${b - 4}" width="8" height="8" fill="${i === cur ? '#1F55A0' : '#ECEEE6'}" stroke="${i === cur ? '#1F55A0' : '#1D2420'}"/><text x="${a + 8}" y="${b - 6}" font-family="Spectral" font-size="12" fill="${i === cur ? '#1F55A0' : '#1D2420'}">${names[i]}</text></g>`).join('')}</svg></nav>`;
+  }
+}
+function ui(h) { document.getElementById('ui').innerHTML = h; window.READY = true; }
+</script>
+</body></html>
